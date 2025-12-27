@@ -18,7 +18,7 @@ function Main({ navigate }) {
       const res = await fetch('/api/items');
       if (!res.ok) return;
       const data = await res.json();
-      setItems(data.items || []);
+      setItems((data.items || []).filter(item => item._id));
     } catch (e) {
       console.error(e);
     }
@@ -83,7 +83,7 @@ function Main({ navigate }) {
                 </thead>
               <tbody>
                   {filteredItems.map(it => (
-                    <tr key={it.id}>
+                    <tr key={it._id}>
                       <td>{it.name}</td>
                       <td>{it.pno}</td>
                       <td>{it.bikeNo}</td>
@@ -95,12 +95,27 @@ function Main({ navigate }) {
                       <td>
                         <button className="btn btn-delete" onClick={async () => {
                           if (!confirm('Delete this item?')) return;
+                          if (!it._id) {
+                            alert('Invalid item, cannot delete');
+                            return;
+                          }
                           try {
-                            const res = await fetch('/api/items/' + it.id, { method: 'DELETE' });
-                            if (!res.ok) { const d = await res.json(); alert(d.error||'Delete failed'); return; }
+                            console.log('Deleting item with id:', it._id);
+                            const res = await fetch('/api/items/' + it._id, { method: 'DELETE' });
+                            console.log('Delete response status:', res.status);
+                            if (!res.ok) { 
+                              const d = await res.json(); 
+                              console.log('Delete error:', d.error);
+                              alert(d.error||'Delete failed'); 
+                              return; 
+                            }
+                            console.log('Delete successful');
                             // remove locally
-                            setItems(prev => prev.filter(x => x.id !== it.id));
-                          } catch (e) { console.error(e); alert('Network error'); }
+                            setItems(prev => prev.filter(x => x._id !== it._id));
+                          } catch (e) { 
+                            console.error('Network error:', e); 
+                            alert('Network error'); 
+                          }
                         }}>Delete</button>
                       </td>
                     </tr>

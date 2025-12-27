@@ -1,11 +1,12 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
+require('dotenv').config();
 
 const email = 'altaf123@gmail.com';
 const password = 'Altaf@123';
 
 // Connect to MongoDB Atlas
-mongoose.connect('mongodb+srv://nsbick:niyam2508@cluster0.uqtnk23.mongodb.net/webdesign?appName=Cluster0').then(async () => {
+mongoose.connect(process.env.MONGO_URI).then(async () => {
   console.log('Connected to MongoDB Atlas');
 
   // Define User schema

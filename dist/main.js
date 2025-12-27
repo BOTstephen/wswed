@@ -31483,7 +31483,7 @@ function Main({
       const res = await fetch('/api/items');
       if (!res.ok) return;
       const data = await res.json();
-      setItems(data.items || []);
+      setItems((data.items || []).filter(item => item._id));
     } catch (e) {
       console.error(e);
     }
@@ -31554,24 +31554,32 @@ function Main({
   }, searchQuery ? 'No items found.' : 'No items yet. Click Add + to create one.') : /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("table", {
     className: "items-table"
   }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("thead", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("tr", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("th", null, "Name"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("th", null, "P.No"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("th", null, "Bike No."), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("th", null, "C.No"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("th", null, "Date"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("th", null, "Time"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("th", null, "Cash/Online"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("th", null, "Amount"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("th", null, "Actions"))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("tbody", null, filteredItems.map(it => /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("tr", {
-    key: it.id
+    key: it._id
   }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("td", null, it.name), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("td", null, it.pno), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("td", null, it.bikeNo), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("td", null, it.cno), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("td", null, it.date), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("td", null, it.time), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("td", null, it.paymentType), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("td", null, it.amount), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("td", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("button", {
     className: "btn btn-delete",
     onClick: async () => {
       if (!confirm('Delete this item?')) return;
+      if (!it._id) {
+        alert('Invalid item, cannot delete');
+        return;
+      }
       try {
-        const res = await fetch('/api/items/' + it.id, {
+        console.log('Deleting item with id:', it._id);
+        const res = await fetch('/api/items/' + it._id, {
           method: 'DELETE'
         });
+        console.log('Delete response status:', res.status);
         if (!res.ok) {
           const d = await res.json();
+          console.log('Delete error:', d.error);
           alert(d.error || 'Delete failed');
           return;
         }
+        console.log('Delete successful');
         // remove locally
-        setItems(prev => prev.filter(x => x.id !== it.id));
+        setItems(prev => prev.filter(x => x._id !== it._id));
       } catch (e) {
-        console.error(e);
+        console.error('Network error:', e);
         alert('Network error');
       }
     }
